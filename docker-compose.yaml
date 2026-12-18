@@ -1,0 +1,25 @@
+services:
+  grpc-server:
+    image: golang:1.23-alpine
+    container_name: grpc-poc-server
+    ports:
+      - "50051:50051"
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: sh -c "go mod download && go run server/main.go"
+    restart: unless-stopped
+
+  grpc-client:
+    image: golang:1.23-alpine
+    container_name: grpc-poc-client
+    depends_on:
+      - grpc-server
+    volumes:
+      - .:/app
+    working_dir: /app
+    environment:
+      - GRPC_SERVER_HOST=grpc-poc-server
+      - GRPC_SERVER_PORT=50051
+    command: sh -c "go mod download && go run client/main.go"
+    restart: "no"
